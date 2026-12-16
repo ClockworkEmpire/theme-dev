@@ -558,12 +558,19 @@ SEO metadata object with a 5-level override cascade. See [SEO Metadata](seo-meta
 
 ### post (contextual)
 
-Available in `templates/post.liquid` when rendering an individual blog post. Contains the current post data.
+On hosted sites, `post` contains the current published blog post. For a post at `/blog/:slug`, SiteSwarm checks these files in order and uses the first one it finds.
+
+1. `templates/post.liquid`
+2. `templates/post.html`
+3. `templates/article.liquid`
+4. `templates/article.html`
+
+If all four are missing, SiteSwarm shows the title and rich-text body inside the theme layout. This also works for existing posts after a theme switch. Add a `post` template to customize the article. Drafts and scheduled posts stay private until publication.
 
 ```liquid
 {% comment %} templates/post.liquid {% endcomment %}
 <article>
-  <h1>{{ post.title }}</h1>
+  <h1>{{ post.title | escape }}</h1>
   <p class="meta">
     Published {{ post.published_at | date: '%B %d, %Y' }}
     {% if post.author %}by {{ post.author.name }}{% endif %}
