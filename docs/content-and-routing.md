@@ -47,6 +47,9 @@ Item templates use the **singular form** of the dataset alias:
 
 Any template file in `templates/` can also serve as a static page. For example, `templates/about.liquid` renders at `/about`, and `templates/contact.liquid` renders at `/contact`.
 
+When you create a page or change its URL, SiteSwarm checks both the staging and production themes for exact template matches. This includes URLs generated from the title. For example, if production has `templates/schedule.liquid`, visitors at `/schedule` see that template. Enter a different Page URL such as `author-schedule` and save again. Your draft stays in the form. Existing pages keep their URLs when you edit other fields.
+
+
 ### Custom Templates
 
 You can create any template name. If `templates/pricing.liquid` exists, `/pricing` renders it. Templates always take precedence over dataset routes, so you can override any URL by creating a matching template.
