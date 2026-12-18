@@ -6,6 +6,26 @@ Site Swarm sites combine two content systems: **page templates** for static page
 
 ---
 
+## Collect HTML form submissions
+
+Add a standard HTML form to a hosted template. Choose a different action for each form, such as `/_forms/contact` and `/_forms/waitlist`. No dashboard setup is needed.
+
+```html
+<form action="/_forms/contact" method="post">
+  <label>Email <input type="email" name="email" required></label>
+  <label>Message <textarea name="message" required></textarea></label>
+  <button type="submit">Send message</button>
+</form>
+```
+
+The key after `/_forms/` is case-sensitive. Use up to 64 letters (A–Z or a–z), digits, hyphens or underscores, starting with a letter or digit. Keep the key stable when editing fields. The same key on another site has its own responses. Staging and live forms on the same site share responses, so use a separate key for tests.
+
+Use the default URL encoding and unique field names of up to 100 characters without brackets. Submit up to 100 fields and 32 KiB of encoded data, with at least one nonblank value. Files, nested fields and repeated names are unsupported. Treat all submissions as unverified visitor input. Avoid collecting passwords or payment details.
+
+The visitor sees a confirmation (201) or an error for oversized (413), unsupported (415), invalid (422) or rate-limited (429) submissions. The limit is 10 attempts per minute per site and IP address.
+
+After the first response, open **Form submissions** in the site's dashboard. Select a form to review responses or choose **Export CSV**. Each field gets one row with the response ID, form key, UTC timestamp, field name and value. Group rows by response ID. Spreadsheet formula prefixes are escaped with an apostrophe.
+
 ## Templates
 
 Templates live in `templates/` and handle standalone pages. Dataset templates live in `dataset_templates/` (preferred) or `templates/` (fallback).
