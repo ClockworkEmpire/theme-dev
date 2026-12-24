@@ -168,12 +168,20 @@ The platform automatically injects JSON-LD structured data before `</head>`. Thi
 | Site-wide | Configuration → SEO tab (code editor) | `site.json_ld_site_schema` | Every page |
 | Auto Article/BlogPosting | Configuration → SEO toggle | Computed from Post fields | Post pages |
 | Auto WebPage | Configuration → SEO toggle | Computed from Page fields | Page pages |
-| Dataset-wide template | Dataset edit form → "Structured Data (JSON-LD)" card | `SiteDataset.json_ld_template` | All records in that dataset |
-| Per-page override | Customizer SEO drawer → "JSON-LD Override" (on every page) | Page/Post: `seo_metadata.json_ld_override`. DatasetRecord: `record.data["seo_json_ld"]`. Plain template path: `staging_settings.template_settings["/path"]["seo_json_ld"]` | That page only |
+| Dataset-wide template | Dataset edit form → "Structured Data (JSON-LD)" card | `SiteDataset.json_ld_template` | Records on that connection |
+| Per-page override | Customizer SEO drawer → "JSON-LD Override" (on every page) | Page/Post: `seo_metadata.json_ld_override`. Dataset item: site-specific override for that mount and record. Plain template path: `staging_settings.template_settings["/path"]["seo_json_ld"]` | That page only |
 
-Resolution order: per-page override wins if set; otherwise dataset-wide template renders on dataset record pages; otherwise auto-generated for Page/Post; otherwise nothing for the page-scoped layer. Site-wide schema **always** renders in addition (it never gets replaced).
+Resolution order: per-page override wins if set; otherwise dataset-wide template renders on dataset record pages; otherwise auto-generated for Page/Post; otherwise nothing for the page-scoped layer. An explicit override replaces managed defaults, including the site-wide schema, with one script in the page head. Without an override, the usual site-wide and page-specific defaults apply.
 
 The "JSON-LD Override" field is available in the customizer SEO drawer on **every** page — Pages, Posts, dataset records, the homepage, and any custom template path. The save target depends on what the path resolves to (see Storage column above).
+
+### Dataset detail URLs
+
+On a dataset page, **Settings → SEO → JSON-LD Override** and the MCP tools `get_page_json_ld` and `update_page_json_ld` edit the same draft. Save a literal JSON object for that record on the current site connection. Keep reusable Liquid expressions in the dataset template. Preview staging before publishing site settings or the site.
+
+Saving an empty string suppresses managed output. **Use inherited** removes the local override on publish. **Discard draft** restores the published behavior in staging. Without an override, the renderer checks the shared record's `seo_json_ld` before applying its usual defaults. A direct edit to shared data can affect multiple sites immediately.
+
+The override follows the record across slug changes. Mounting the dataset twice lets each connection define its own schema for that record. Removing a connection removes its overrides.
 
 ### Theme Opt-Out
 
@@ -187,7 +195,7 @@ If your theme handles JSON-LD manually, opt out of auto-injection in `siteswarm.
 }
 ```
 
-When auto-inject is disabled, the `{% json_ld %}` tag works normally. When auto-inject is enabled, `{% json_ld %}` becomes a no-op to prevent duplicate structured data.
+The `{% json_ld %}` tag renders the selected schema even when automatic injection is disabled. When both are present, the tag takes precedence so the platform emits the schema only once.
 
 ### Available Liquid variables
 
@@ -343,7 +351,7 @@ Enable Configuration → SEO → "Auto-generate Article schema for blog posts" f
 
 ### Sample: FAQ page (per-record override)
 
-Use the Customizer SEO drawer → "JSON-LD Override" on a specific record where you want richer markup than the dataset-wide template provides. Replaces the dataset template for THAT record only.
+Use the Customizer SEO drawer → "JSON-LD Override" on a specific record where you want richer markup than the dataset-wide template provides. This replaces the dataset template for that record on the current connection only.
 
 ```json
 {
